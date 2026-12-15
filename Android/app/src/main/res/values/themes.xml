@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MaTube" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#E53935</item>
+        <item name="colorPrimaryDark">#C62828</item>
+        <item name="colorAccent">#E53935</item>
+        <item name="android:statusBarColor">#E53935</item>
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+</resources>

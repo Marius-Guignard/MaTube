@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MaTube</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="logo"><img src="/icon.png" alt="">Ma<span>Tube</span></div>
+  <small>100 % gratuit · sans pub · sans limite</small>
+</header>
+
+<main>
+  <h1>Convertisseur vidéo en MP3 / MP4</h1>
+  <p class="sub">Colle un lien (YouTube, Vimeo, Dailymotion, SoundCloud, X, TikTok…) ou recherche une vidéo par son nom.</p>
+
+  <!-- écran d'installation des composants (1er lancement) -->
+  <section class="card" id="setup">
+    <div class="setup-title" id="setupTitle">Préparation de MaTube…</div>
+    <div class="bar"><div id="setupFill"></div></div>
+    <div class="status" id="setupStatus"></div>
+    <button id="retry" class="hidden">Réessayer</button>
+  </section>
+
+  <section class="card hidden" id="converter">
+    <div class="row">
+      <input id="url" type="text" placeholder="Colle un lien ou tape une recherche (ex : daft punk one more time)" autocomplete="off" spellcheck="false">
+      <button class="ghost" id="paste" title="Coller le lien copié">Coller</button>
+    </div>
+    <div class="row">
+      <select id="fmt">
+        <optgroup label="Audio">
+          <option value="mp3">MP3 (192 kb/s)</option>
+          <option value="mp3hd">MP3 HD (320 kb/s)</option>
+          <option value="m4a">M4A</option>
+          <option value="wav">WAV</option>
+          <option value="flac">FLAC</option>
+        </optgroup>
+        <optgroup label="Vidéo">
+          <option value="mp4_360">MP4 360p</option>
+          <option value="mp4_720">MP4 HD 720p</option>
+          <option value="mp4_1080">MP4 Full HD 1080p</option>
+          <option value="mp4_best">MP4 meilleure qualité (jusqu'à 4K)</option>
+          <option value="webm">WEBM</option>
+        </optgroup>
+      </select>
+      <label class="check"><input type="checkbox" id="playlist"> Toute la playlist</label>
+      <button id="go">Convertir</button>
+    </div>
+
+    <div class="preview hidden" id="preview">
+      <img id="thumb" alt="">
+      <div><div class="t" id="title"></div><div class="m" id="meta"></div></div>
+    </div>
+    <div class="status" id="status"></div>
+    <div id="results"></div>
+
+    <div class="outdir">
+      Dossier : <b id="outdir">…</b>
+      <button class="link" id="chooseDir">Changer</button>
+      <button class="link" id="openDir">Ouvrir</button>
+    </div>
+  </section>
+
+  <section id="jobs"></section>
+
+  <div class="info">
+    <div><b>1. Colle un lien ou cherche</b>Colle l'adresse d'une vidéo, ou tape son nom et choisis parmi les résultats.</div>
+    <div><b>2. Choisis le format</b>MP3, MP3 HD, M4A, WAV, FLAC, MP4 360p à 4K ou WEBM.</div>
+    <div><b>3. Convertir</b>Le fichier arrive directement dans ton dossier MaTube.</div>
+  </div>
+
+  <footer>
+    <span id="version"></span> · <button class="link" id="update">Mettre à jour le moteur</button><br>
+    Télécharge seulement des contenus dont tu as le droit (tes vidéos, licences libres…).
+  </footer>
+</main>
+
+<script src="/js/neutralino.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

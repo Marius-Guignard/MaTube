@@ -1,0 +1,18 @@
+{
+  "name": "matube",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MaTube — convertisseur gratuit de vidéos en MP3 / MP4 (YouTube, Vimeo, SoundCloud…), sans pub et sans version payante",
+  "author": "Marius",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "neu run",
+    "build": "neu build --release && node scripts/set-icon.js",
+    "installer": "makensis installer.nsi",
+    "packages": "node scripts/package-all.js",
+    "dist": "npm run build && npm run installer && npm run packages"
+  },
+  "devDependencies": {
+    "@neutralinojs/neu": "11.7.2"
+  }
+}

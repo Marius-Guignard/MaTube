@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MaTube</title>
+<style>
+  :root{--bg:#f4f5f7;--card:#fff;--text:#1d1f23;--muted:#6b7280;--accent:#e53935;--accent2:#c62828;--border:#e3e5e8;--ok:#2e7d32;--field:#f7f8fa}
+  @media (prefers-color-scheme:dark){:root{--bg:#121316;--card:#1c1e22;--text:#eceef1;--muted:#9aa1ab;--border:#2c2f35;--field:#16171a}}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Roboto,sans-serif}
+  .hidden{display:none!important}
+  header{background:var(--accent);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:2}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.35rem}
+  .logo img{width:28px;height:28px;border-radius:7px}
+  .logo span{background:#fff;color:var(--accent);border-radius:6px;padding:0 6px;margin-left:-6px}
+  header small{margin-left:auto;opacity:.9;font-size:.75rem;text-align:right}
+  main{padding:14px 12px 30px;max-width:720px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .row{display:flex;gap:8px;margin-bottom:8px;align-items:center;flex-wrap:wrap}
+  input[type=text]{flex:1 1 200px;min-width:0;padding:13px;font-size:1rem;border:2px solid var(--border);border-radius:10px;background:var(--field);color:var(--text);outline:none}
+  input[type=text]:focus{border-color:var(--accent)}
+  select{flex:1 1 160px;padding:12px;font-size:1rem;border:2px solid var(--border);border-radius:10px;background:var(--field);color:var(--text)}
+  button{padding:12px 18px;font-size:1rem;font-weight:700;border:0;border-radius:10px;background:var(--accent);color:#fff;font-family:inherit}
+  button:active{background:var(--accent2)}
+  button:disabled{opacity:.5}
+  button.ghost{background:transparent;color:var(--text);border:2px solid var(--border);padding:10px 14px}
+  button.small{padding:8px 12px;font-size:.85rem}
+  button.link{background:none;color:var(--accent);padding:0;text-decoration:underline;font-weight:600;font-size:inherit}
+  .check{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.9rem}
+  #go{flex:1 1 100%}
+  .status{color:var(--muted);font-size:.92rem;min-height:1.2em;margin-top:6px;white-space:pre-line}
+  .status.error{color:var(--accent)}
+  .bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:8px}
+  .bar div{height:100%;width:0;background:var(--accent);transition:width .3s}
+  .preview{display:flex;gap:10px;align-items:center;margin-top:8px}
+  .preview img,.res img,.job img{width:112px;height:63px;object-fit:cover;border-radius:6px;background:#000;flex:none}
+  .t,.name{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .m,.st{color:var(--muted);font-size:.82rem;margin-top:3px}
+  .res{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--border)}
+  .res .body{flex:1;min-width:0}
+  .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .job{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px}
+  .job .body{flex:1;min-width:0}
+  .job.done .bar div{background:var(--ok)}
+  .job.err .st{color:var(--accent)}
+  footer{text-align:center;color:var(--muted);font-size:.75rem;margin-top:20px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="icon.png" alt="">Ma<span>Tube</span></div>
+  <small>gratuit · sans pub<br>sans limite</small>
+</header>
+<main>
+  <section class="card" id="setup">
+    <b id="setupTitle">Préparation de MaTube…</b>
+    <div class="bar"><div id="setupFill" style="width:30%"></div></div>
+    <div class="status" id="setupStatus">Le premier lancement peut prendre une minute.</div>
+  </section>
+
+  <section class="card hidden" id="converter">
+    <div class="row">
+      <input id="url" type="text" placeholder="Lien ou recherche (ex : titre d'une musique)" autocomplete="off" spellcheck="false">
+      <button class="ghost" id="paste">Coller</button>
+    </div>
+    <div class="row">
+      <select id="fmt">
+        <optgroup label="Audio">
+          <option value="mp3">MP3 (192 kb/s)</option>
+          <option value="mp3hd">MP3 HD (320 kb/s)</option>
+          <option value="m4a">M4A</option>
+          <option value="wav">WAV</option>
+          <option value="flac">FLAC</option>
+        </optgroup>
+        <optgroup label="Vidéo">
+          <option value="mp4_360">MP4 360p</option>
+          <option value="mp4_720">MP4 HD 720p</option>
+          <option value="mp4_1080">MP4 1080p</option>
+          <option value="mp4_best">MP4 meilleure qualité</option>
+          <option value="webm">WEBM</option>
+        </optgroup>
+      </select>
+      <label class="check"><input type="checkbox" id="playlist"> Playlist</label>
+      <button id="go">Rechercher</button>
+    </div>
+    <div class="preview hidden" id="preview">
+      <img id="thumb" alt="">
+      <div><div class="t" id="title"></div><div class="m" id="meta"></div></div>
+    </div>
+    <div class="status" id="status"></div>
+    <div id="results"></div>
+    <div class="m">Les fichiers vont dans <b>Téléchargements/MaTube</b>.</div>
+  </section>
+
+  <section id="jobs"></section>
+
+  <footer>
+    <span id="version"></span> · <button class="link" id="update">Mettre à jour le moteur</button><br>
+    Astuce : dans YouTube, « Partager » → MaTube.<br>
+    Télécharge seulement des contenus dont tu as le droit.
+  </footer>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const A = window.Android;
+const FORMATS = { mp3:'MP3', mp3hd:'MP3 HD', m4a:'M4A', wav:'WAV', flac:'FLAC', mp4_360:'MP4 360p', mp4_720:'MP4 720p', mp4_1080:'MP4 1080p', mp4_best:'MP4 max', webm:'WEBM' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDur = s => { if (!s) return ''; s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = String(s%60).padStart(2,'0'); return h ? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; };
+const isUrl = s => /^(https?:\/\/|www\.)\S+$/i.test(s) || /^[\w-]+\.[a-z]{2,}\/\S*$/i.test(s);
+const fixUrl = s => /^https?:/i.test(s) ? s : 'https://' + s;
+const bestThumb = th => (th && th.length) ? ((th.filter(x => x.url).sort((a,b) => (b.width||0)-(a.width||0))[0]) || {}).url || '' : '';
+function setStatus(t, err) { $('status').textContent = t; $('status').className = 'status' + (err ? ' error' : ''); }
+
+// ---------- appelé par Android
+function onSetup(t) { $('setupTitle').textContent = t; }
+function onSetupError(e) { $('setupTitle').textContent = 'Installation impossible'; $('setupStatus').textContent = e; $('setupStatus').className = 'status error'; }
+function onReady(v) {
+  $('setup').classList.add('hidden'); $('converter').classList.remove('hidden');
+  if (v) $('version').textContent = 'MaTube 1.0.0 · moteur ' + v;
+}
+function onStatus(t) { setStatus(t); }
+function onShared(url) { $('url').value = url; $('url').dispatchEvent(new Event('input')); }
+
+let token = 0;
+function onInfo(t, i, err) {
+  if (t !== token) return;
+  if (err || !i) { $('preview').classList.add('hidden'); setStatus(err || 'Lien non reconnu.', true); return; }
+  $('thumb').src = i.thumbnail || ''; $('title').textContent = i.title || '';
+  $('meta').textContent = [i.uploader || i.channel, fmtDur(i.duration), i.extractor_key].filter(Boolean).join(' · ');
+  $('preview').classList.remove('hidden'); setStatus('');
+}
+function onSearch(t, items, err) {
+  if (t !== token) return;
+  if (!items.length) { setStatus(err || 'Aucun résultat.', true); return; }
+  setStatus(`${items.length} résultats :`);
+  const views = n => n == null ? '' : n >= 1e6 ? (n/1e6).toFixed(1).replace('.0','') + ' M vues' : n >= 1e3 ? Math.round(n/1e3) + ' k vues' : n + ' vues';
+  $('results').innerHTML = items.map(v => {
+    const url = v.url && v.url.startsWith('http') ? v.url : `https://www.youtube.com/watch?v=${v.id}`;
+    const thumb = bestThumb(v.thumbnails) || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`;
+    return `<div class="res" data-url="${esc(url)}" data-title="${esc(v.title)}" data-thumb="${esc(thumb)}">
+      <img src="${esc(thumb)}" alt="" loading="lazy">
+      <div class="body"><div class="name">${esc(v.title)}</div>
+        <div class="st">${esc([v.channel || v.uploader, fmtDur(v.duration), views(v.view_count)].filter(Boolean).join(' · '))}</div>
+        <div class="acts"><button class="small" data-f="mp3">MP3</button><button class="small" data-f="mp4_720">MP4</button><button class="small ghost" data-f="">Autre</button></div>
+      </div></div>`;
+  }).join('');
+}
+$('results').addEventListener('click', e => {
+  const b = e.target.closest('button'), card = e.target.closest('.res');
+  if (!card || !b) return;
+  if (b.dataset.f === '') { $('url').value = card.dataset.url; updateButton(); $('fmt').focus(); setStatus('Choisis le format puis « Convertir ».'); window.scrollTo(0, 0); return; }
+  convert(card.dataset.url, b.dataset.f, false, card.dataset.title, card.dataset.thumb);
+});
+
+// ---------- conversions
+const jobs = {};
+function convert(url, fmt, playlist, title, thumb) {
+  const id = 'j' + Date.now() + Math.floor(Math.random() * 1000);
+  const el = document.createElement('div');
+  el.className = 'job';
+  el.innerHTML = `<img alt=""><div class="body"><div class="name"></div><div class="st">En attente…</div><div class="bar"><div></div></div>
+    <div class="acts"><button class="small ghost cancel">Annuler</button></div></div>`;
+  const img = el.querySelector('img');
+  if (thumb) img.src = thumb; else img.style.display = 'none';
+  el.querySelector('.name').textContent = `[${FORMATS[fmt]}] ` + (title || url);
+  $('jobs').prepend(el);
+  el.querySelector('.cancel').onclick = () => { A.cancel(id); };
+  jobs[id] = { el, url, fmt, playlist, title, thumb };
+  A.convert(id, url, fmt, playlist);
+  el.scrollIntoView({ behavior: 'smooth' });
+}
+function onProgress(id, pct, text) {
+  const j = jobs[id]; if (!j) return;
+  j.el.querySelector('.bar div').style.width = Math.min(100, pct) + '%';
+  j.el.querySelector('.st').textContent = text;
+}
+function onDone(id, label) {
+  const j = jobs[id]; if (!j) return;
+  j.el.classList.add('done');
+  j.el.querySelector('.bar div').style.width = '100%';
+  j.el.querySelector('.st').textContent = label;
+  j.el.querySelector('.acts').innerHTML = '<button class="small open">Ouvrir</button><button class="small ghost share">Partager</button>';
+  j.el.querySelector('.open').onclick = () => A.open(id);
+  j.el.querySelector('.share').onclick = () => A.share(id);
+}
+function onError(id, err) {
+  const j = jobs[id]; if (!j) return;
+  j.el.classList.add('err');
+  j.el.querySelector('.st').textContent = '✖ ' + err;
+  j.el.querySelector('.acts').innerHTML = '<button class="small ghost again">Réessayer</button>';
+  j.el.querySelector('.again').onclick = () => { j.el.remove(); delete jobs[id]; convert(j.url, j.fmt, j.playlist, j.title, j.thumb); };
+}
+
+// ---------- interface
+function updateButton() { const v = $('url').value.trim(); $('go').textContent = !v || isUrl(v) ? 'Convertir' : 'Rechercher'; }
+let typing;
+$('url').addEventListener('input', () => {
+  clearTimeout(typing); updateButton();
+  const v = $('url').value.trim();
+  if (isUrl(v)) { typing = setTimeout(() => { $('results').innerHTML = ''; setStatus('Recherche de la vidéo…'); A.info(++token, fixUrl(v)); }, 400); }
+  else $('preview').classList.add('hidden');
+});
+function submit() {
+  const v = $('url').value.trim();
+  if (!v) return setStatus('Colle un lien ou tape une recherche.', true);
+  document.activeElement.blur();
+  if (isUrl(v)) {
+    const prev = !$('preview').classList.contains('hidden');
+    convert(fixUrl(v), $('fmt').value, $('playlist').checked, prev ? $('title').textContent : '', prev ? $('thumb').getAttribute('src') : '');
+    setStatus('Conversion lancée ↓');
+  } else {
+    $('preview').classList.add('hidden'); $('results').innerHTML = '';
+    setStatus(`Recherche « ${v} »…`); A.search(++token, v);
+  }
+}
+$('go').onclick = submit;
+$('url').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+$('paste').onclick = () => { $('url').value = (A.clipboard() || '').trim(); $('url').dispatchEvent(new Event('input')); };
+$('update').onclick = () => { setStatus('Mise à jour du moteur…'); A.update(); };
+updateButton();
+if (A && A.ready()) onReady('');
+</script>
+</body>
+</html>
