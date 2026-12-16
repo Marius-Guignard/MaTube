@@ -448,5 +448,32 @@ $('update').onclick = () => { setStatus('Mise à jour du moteur…'); engineProm
 $('retry').onclick = start;
 Neutralino.events.on('windowClose', () => Neutralino.app.exit());
 
+
+// ---------------------------------------------------------------- mise à jour de l'appli
+// Au démarrage : regarde sur GitHub s'il existe une version plus récente de MaTube.
+async function verifierMiseAJour() {
+  try {
+    const r = await fetch('https://api.github.com/repos/Marius-Guignard/MaTube/releases/latest');
+    if (!r.ok) return;
+    const rel = await r.json();
+    const num = v => String(v || '').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
+    const a = num(rel.tag_name), b = num(typeof NL_APPVERSION !== 'undefined' ? NL_APPVERSION : '0.0.0');
+    let neuf = false;
+    for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) { neuf = (a[i] || 0) > (b[i] || 0); break; } }
+    if (!neuf) return;
+    const archDeb = ARCH === 'x64' ? 'amd64' : ARCH === 'arm64' ? 'arm64' : 'armhf';
+    const re = IS_WIN ? /Setup.*\.exe$/i : IS_MAC ? /macOS\.zip$/i : new RegExp(archDeb + '\\.deb$', 'i');
+    const f = (rel.assets || []).find(x => re.test(x.name));
+    const lien = f ? f.browser_download_url : rel.html_url;
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#2e7d32;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center;font:15px sans-serif';
+    bar.innerHTML = `<span>Nouvelle version de MaTube disponible (${esc(String(rel.tag_name).replace(/^v/i, ''))}).</span><button id="majGo" style="border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer">Télécharger la mise à jour</button><button id="majX" style="border:0;background:none;color:#fff;font-size:20px;cursor:pointer" title="Plus tard">×</button>`;
+    document.body.appendChild(bar);
+    $('majGo').onclick = () => Neutralino.os.open(lien);
+    $('majX').onclick = () => bar.remove();
+  } catch { }
+}
+setTimeout(verifierMiseAJour, 3000);
+
 (async () => { try { await Neutralino.window.show(); await Neutralino.window.unminimize?.(); await Neutralino.window.center(); await Neutralino.window.focus(); } catch {} })();
 start();

@@ -41,6 +41,14 @@ const macZip = path.join(dist, 'MaTube-macOS.zip');
 fs.rmSync(macZip, { force: true });
 sh(`zip -qry "${macZip}" MaTube.app LISEZ-MOI.txt`, path.join(work, 'mac'));
 
+const WRAP = (dir) => `#!/bin/sh
+# Corrige l'écran noir de WebKitGTK sur beaucoup d'ordinateurs Linux
+export WEBKIT_DISABLE_DMABUF_RENDERER=1
+export WEBKIT_DISABLE_COMPOSITING_MODE=1
+export GDK_BACKEND="\${GDK_BACKEND:-x11}"
+cd ${dir}
+exec ${dir === '"$(dirname "$(readlink -f "$0")")"' ? './' : dir + '/'}MaTube.bin "$@"
+`;
 // ---------- Linux .deb
 const desktop = `[Desktop Entry]
 Name=MaTube
@@ -58,8 +66,9 @@ for (const [arch, nb] of [['amd64', 'linux_x64'], ['arm64', 'linux_arm64'], ['ar
   fs.mkdirSync(path.join(d, 'usr', 'bin'), { recursive: true });
   fs.mkdirSync(path.join(d, 'usr', 'share', 'applications'), { recursive: true });
   fs.mkdirSync(path.join(d, 'usr', 'share', 'icons', 'hicolor', '256x256', 'apps'), { recursive: true });
-  fs.copyFileSync(bin('neutralino-' + nb), path.join(d, 'opt', 'matube', 'MaTube'));
-  fs.chmodSync(path.join(d, 'opt', 'matube', 'MaTube'), 0o755);
+  fs.copyFileSync(bin('neutralino-' + nb), path.join(d, 'opt', 'matube', 'MaTube.bin'));
+  fs.chmodSync(path.join(d, 'opt', 'matube', 'MaTube.bin'), 0o755);
+  fs.writeFileSync(path.join(d, 'opt', 'matube', 'MaTube'), WRAP('/opt/matube'), { mode: 0o755 });
   fs.copyFileSync(res, path.join(d, 'opt', 'matube', 'resources.neu'));
   fs.symlinkSync('/opt/matube/MaTube', path.join(d, 'usr', 'bin', 'matube'));
   fs.writeFileSync(path.join(d, 'usr', 'share', 'applications', 'matube.desktop'), desktop);
@@ -81,8 +90,9 @@ Description: MaTube
 // ---------- Linux .tar.gz (autres distributions)
 const t = path.join(work, 'tar', 'MaTube');
 fs.mkdirSync(t, { recursive: true });
-fs.copyFileSync(bin('neutralino-linux_x64'), path.join(t, 'MaTube'));
-fs.chmodSync(path.join(t, 'MaTube'), 0o755);
+fs.copyFileSync(bin('neutralino-linux_x64'), path.join(t, 'MaTube.bin'));
+fs.chmodSync(path.join(t, 'MaTube.bin'), 0o755);
+fs.writeFileSync(path.join(t, 'MaTube'), WRAP('"$(dirname "$(readlink -f "$0")")"'), { mode: 0o755 });
 fs.copyFileSync(res, path.join(t, 'resources.neu'));
 fs.copyFileSync(path.join(root, 'build', 'icon.png'), path.join(t, 'icon.png'));
 fs.writeFileSync(path.join(t, 'install.sh'), `#!/bin/sh
@@ -90,7 +100,7 @@ fs.writeFileSync(path.join(t, 'install.sh'), `#!/bin/sh
 set -e
 DIR="$HOME/.local/share/matube-app"
 mkdir -p "$DIR" "$HOME/.local/share/applications"
-cp MaTube resources.neu icon.png "$DIR/"
+cp MaTube MaTube.bin resources.neu icon.png "$DIR/"
 cat > "$HOME/.local/share/applications/matube.desktop" <<EOD
 [Desktop Entry]
 Name=MaTube
